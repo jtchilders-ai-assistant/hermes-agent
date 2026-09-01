@@ -10,7 +10,11 @@ from typing import Any, Callable, Optional
 
 from gateway.platforms.base import BasePlatformAdapter as _BasePlatformAdapter
 from gateway.platforms.helpers import reply_file_off
-from gateway.stream_consumer_fences import ensure_closed_code_fences, open_code_fence_span
+from gateway.stream_consumer_fences import (
+    ensure_closed_code_fences,
+    open_code_fence_span,
+    strip_synthetic_code_fences,
+)
 
 logger = logging.getLogger("gateway.stream_consumer")
 
@@ -96,6 +100,9 @@ class StreamFallbackMixin:
         # A segment after a tool call streams with the separator's leading newlines; the final is
         # stripped. Leading whitespace never renders, so it must not make shown text read as unseen.
         prefix = (self._fallback_prefix or self._visible_prefix()).lstrip()
+        # Streamed frames are fence-balanced with a SYNTHETIC closer the model never wrote;
+        # strip it (arbitrated by final_text) so the shown prefix still matches. (fork patch)
+        prefix = strip_synthetic_code_fences(prefix, final_text[len(final_text) - len(final_text.lstrip()):])
         lead = len(final_text) - len(final_text.lstrip())
         if prefix and final_text[lead:].startswith(prefix):
             cut = lead + len(prefix)
