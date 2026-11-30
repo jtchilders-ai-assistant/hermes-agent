@@ -172,3 +172,47 @@ def test_non_prefix_final_text_still_falls_back_to_full_send():
     """If the visible text genuinely is not a prefix, resending all is correct."""
     full = _reply()
     assert _continuation(full, "completely unrelated visible text") == full
+
+
+# ---------------------------------------------------------------------------
+# Production path: drive the real GatewayStreamConsumer._continuation_text
+# (the helper above mirrors the old algorithm and cannot catch a regression in
+# the rebased fallback code).
+# ---------------------------------------------------------------------------
+
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+from gateway.stream_consumer import GatewayStreamConsumer, StreamConsumerConfig
+
+
+def _consumer(visible: str) -> GatewayStreamConsumer:
+    adapter = MagicMock()
+    adapter.REQUIRES_EDIT_FINALIZE = False
+    adapter.MAX_MESSAGE_LENGTH = 4096
+    adapter.send = AsyncMock(return_value=SimpleNamespace(success=True, message_id="m"))
+    adapter.edit_message = AsyncMock(return_value=SimpleNamespace(success=True, message_id="m"))
+    c = GatewayStreamConsumer(adapter=adapter, chat_id="chat", config=StreamConsumerConfig(cursor=" ▉"))
+    c._last_sent_text = visible
+    return c
+
+
+@pytest.mark.parametrize("full,marker", [(c[1], c[2]) for c in CASES], ids=IDS)
+def test_production_continuation_is_not_a_full_resend(full, marker):
+    visible = ensure_closed_code_fences(full[: full.index(marker)])
+    cont = _consumer(visible)._continuation_text(full)
+    assert cont.strip() != full.strip(), "entire message resent as a duplicate"
+    assert len(cont) < len(full)
+    assert cont.count(FENCE) % 2 == 0
+
+
+@pytest.mark.parametrize("nl", [1, 8, 9, 20])
+def test_production_continuation_many_trailing_newlines_in_code(nl):
+    """ensure_closed_code_fences rstrips ALL newlines; strip must restore any count."""
+    full = "Intro.\n\n" + FENCE + "python\nx = 1" + "\n" * nl + "y = 2\n" + FENCE + "\nEnd prose.\n"
+    cut = full.index("y = 2")
+    visible = ensure_closed_code_fences(full[:cut])
+    assert strip_synthetic_code_fences(visible, full) == full[:cut]
+    cont = _consumer(visible)._continuation_text(full)
+    assert cont.strip() != full.strip(), f"full resend with {nl} trailing newlines"
+    assert "y = 2" in cont and "Intro." not in cont

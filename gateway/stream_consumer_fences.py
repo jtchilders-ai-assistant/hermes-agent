@@ -65,7 +65,11 @@ def strip_synthetic_code_fences(text: str, reference: str = "") -> str:
 
     def _with_newlines(base: str) -> None:
         # ensure_closed_code_fences() rstrips newlines before appending a fence.
-        for count in range(8, -1, -1):
+        # Any number of newlines may have been removed, so try every count the
+        # reference could hold, longest first (bounded by the reference itself).
+        tail = reference[len(base):] if reference.startswith(base) else ""
+        max_count = len(tail) - len(tail.lstrip("\n"))
+        for count in range(max_count, -1, -1):
             candidates.append(base + "\n" * count)
 
     out = text
