@@ -103,7 +103,7 @@ def test_dispatcher_worker_cannot_disable_its_kanban_lifecycle_tools(monkeypatch
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
 
-    import tools.kanban_tools  # noqa: F401 - ensure registered
+    import tools.kanban_tools
     from model_tools import _clear_tool_defs_cache, get_tool_definitions
     from tools.registry import invalidate_check_fn_cache
 

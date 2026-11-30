@@ -359,7 +359,7 @@ class TrajectoryCompressor:
 
     @staticmethod
     def _aggregate_summary_stream(chunks) -> Any:
-        parts: List[str] = []
+        parts: list[str] = []
         for chunk in chunks:
             try:
                 choices = getattr(chunk, "choices", None) or []
@@ -371,14 +371,14 @@ class TrajectoryCompressor:
                 continue
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="".join(parts)))])
 
-    def _create_streaming(self, client, create_kwargs: Dict[str, Any]) -> Any:
+    def _create_streaming(self, client, create_kwargs: dict[str, Any]) -> Any:
         return self._aggregate_summary_stream(
             client.chat.completions.create(**{**create_kwargs, "stream": True})
         )
 
-    async def _acreate_streaming(self, client, create_kwargs: Dict[str, Any]) -> Any:
+    async def _acreate_streaming(self, client, create_kwargs: dict[str, Any]) -> Any:
         chunks = await client.chat.completions.create(**{**create_kwargs, "stream": True})
-        parts: List[str] = []
+        parts: list[str] = []
         async for chunk in chunks:
             try:
                 choices = getattr(chunk, "choices", None) or []
