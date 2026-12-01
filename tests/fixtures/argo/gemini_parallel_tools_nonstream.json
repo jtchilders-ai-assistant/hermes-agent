@@ -1,0 +1,72 @@
+{
+ "id": "7foOa4_-KbOS0ekP8KLV4AU",
+ "object": "chat.completion",
+ "created": 1796143855,
+ "model": "Gemini 4 Hydrogen",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "id": "call_g_AY89a19BpXDmOpXTJwnhJlTosHm2m4sD-uSJgsFWi_TfeR380pmoHOqr126_lpNFG7Fc97DalY1RUwmI9-AxxjowmNmTqsLt2CCk5jY4BKSsPjz0cwXBdVUgoHXWshkiWausp9XsUcjF31hgqoybz_4ncTnwxIdwH2NC7Ci1NJqknGUGeZiTLnORctrTEHDzikGK0F2tD-DyeUC3xw_WuIY3jV9dSQ7ALGnrA68bBFhgE7CR3GlHeh8knGc1BfUDBEviJ0-u7dv_mHdoti8UuIICIqwb9Cyay-UxQnu5RDhv1pauIMVeeC8l_OYTJeSutw_0",
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Paris\"}"
+      },
+      "extra_content": {
+       "google": {
+        "thought_signature": "AY89a19BpXDmOpXTJwnhJlTosHm2m4sD+uSJgsFWi/TfeR380pmoHOqr126/lpNFG7Fc97DalY1RUwmI9+AxxjowmNmTqsLt2CCk5jY4BKSsPjz0cwXBdVUgoHXWshkiWausp9XsUcjF31hgqoybz/4ncTnwxIdwH2NC7Ci1NJqknGUGeZiTLnORctrTEHDzikGK0F2tD+DyeUC3xw/WuIY3jV9dSQ7ALGnrA68bBFhgE7CR3GlHeh8knGc1BfUDBEviJ0+u7dv/mHdoti8UuIICIqwb9Cyay+UxQnu5RDhv1pauIMVeeC8l/OYTJeSutw=="
+       }
+      }
+     },
+     {
+      "id": "call_1",
+      "type": "function",
+      "function": {
+       "name": "get_time",
+       "arguments": "{\"city\": \"Tokyo\"}"
+      }
+     }
+    ]
+   },
+   "finish_reason": "tool_calls",
+   "google": {
+    "finish_reason": "STOP"
+   }
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 130,
+  "completion_tokens": 71,
+  "total_tokens": 201,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 31
+  },
+  "google": {
+   "candidates_token_count": 40,
+   "candidates_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 40
+    }
+   ],
+   "prompt_token_count": 130,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 130
+    }
+   ],
+   "thoughts_token_count": 31,
+   "total_token_count": 201,
+   "traffic_type": "ON_DEMAND"
+  }
+ }
+}

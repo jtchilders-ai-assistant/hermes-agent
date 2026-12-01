@@ -43,10 +43,36 @@ class ApiCallVerdict:
     interrupted: Any
 
 
+_ARGO_HOST = "inside.anl.gov"
+_ARGO_PATH_MARKER = "/argoapi"
+
+
+def _is_argo_gemini_tool_turn(agent: Any) -> bool:
+    """Gemini on Argonne's Argo gateway with tools offered.
+
+    Argo's streaming adapter mis-serializes parallel Gemini tool calls: every call arrives
+    at ``index`` 0 and only the first carries an ``id``/``name``, so the OpenAI-style
+    accumulator concatenates N argument objects into one unparseable call and the later
+    calls' names are never sent (unrecoverable client-side). The non-streaming response for
+    the same request carries correct, distinct tool_calls. Fork-local workaround; remove
+    once Argo fixes the stream.
+    """
+    if not getattr(agent, "tools", None):
+        return False
+    if "gemini" not in str(getattr(agent, "model", "") or "").lower():
+        return False
+    from utils.urls import base_url_host_matches, base_url_path
+
+    base = str(getattr(agent, "base_url", "") or "")
+    return base_url_host_matches(base, _ARGO_HOST) and _ARGO_PATH_MARKER in base_url_path(base).lower()
+
+
 def _should_stream(agent: Any) -> bool:
     """Prefer streaming for liveness even without display consumers. Process providers
     must opt in; ACP transports and explicit session/provider disables stay non-streaming."""
     if getattr(agent, "_disable_streaming", False):
+        return False
+    if _is_argo_gemini_tool_turn(agent):
         return False
     _base = str(agent.base_url or "").lower()
     if _base.startswith(("acp://", "acp+tcp://")):
